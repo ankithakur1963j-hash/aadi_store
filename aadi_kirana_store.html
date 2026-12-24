@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168344">
+<title>Aadi Kirana Store</title>
+<style>
+:root{--green:#168344;--dark:#105c30;--light:#eaf7ee;--ink:#17251c;--muted:#68766d;--line:#e3ebe5}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;background:#f6f9f6;color:var(--ink)}
+header{background:var(--green);color:white;padding:17px 16px 20px}
+.top{max-width:980px;margin:auto;display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:14px;background:#fff;color:var(--green);display:grid;place-items:center;font-size:25px}
+.brand h1{font-size:20px;margin:0 0 4px}.brand p{margin:0;font-size:12px;opacity:.9}
+.wrap{max-width:980px;margin:auto;padding:16px}
+.search{display:flex;gap:8px;margin-top:16px}.search input{flex:1;padding:13px;border:1px solid var(--line);border-radius:12px;font-size:15px;min-width:0}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:22px 0 12px}.section-title h2{font-size:18px;margin:0}
+.categories{display:flex;gap:9px;overflow:auto;padding-bottom:4px}
+.chip{border:1px solid var(--line);background:white;border-radius:20px;padding:9px 13px;white-space:nowrap;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.product{background:white;border:1px solid var(--line);border-radius:15px;padding:12px}
+.pic{height:86px;border-radius:11px;background:var(--light);display:grid;place-items:center;font-size:39px}
+.product h3{font-size:15px;margin:10px 0 5px}.price{font-weight:bold;color:var(--dark);font-size:14px}
+.note{font-size:11px;color:var(--muted);margin:5px 0 10px}
+button{border:0;border-radius:10px;padding:10px 12px;background:var(--green);color:white;font-weight:bold;font-size:13px}
+button.secondary{background:#edf5ef;color:var(--dark)}
+.cartbox,.checkout{background:white;border:1px solid var(--line);border-radius:15px;padding:15px;margin-top:18px}
+.cart-row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.total{display:flex;justify-content:space-between;font-weight:bold;margin:13px 0}
+label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
+input,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit}
+textarea{min-height:72px;resize:vertical}
+.full{width:100%;padding:14px;font-size:15px}
+.info{background:var(--light);border-radius:12px;padding:12px;font-size:13px;color:var(--dark);margin-top:15px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+.empty{color:var(--muted);font-size:13px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.pic{height:110px}}
+.chip.active{background:var(--green);color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="logo">🛒</div>
+    <div class="brand"><h1>Aadi Kirana Store</h1><p>आपकी अपनी ऑनलाइन किराना दुकान</p></div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="search"><input id="search" placeholder="सामान खोजें… जैसे चीनी, चावल" oninput="renderProducts()"></div>
+  <div class="section-title"><h2>सामान की कैटेगरी</h2></div>
+  <div class="categories" id="categories"></div>
+  <div class="section-title"><h2>उपलब्ध सामान</h2><span id="status" class="empty"></span></div>
+  <div id="products" class="grid"></div>
+  <section class="cartbox">
+    <div class="section-title" style="margin:0 0 8px"><h2>🛍️ आपका Cart</h2><span id="count" class="empty">0 सामान</span></div>
+    <div id="cart"><p class="empty">अभी Cart खाली है।</p></div>
+    <div class="total"><span>कुल रकम</span><span id="total">₹0</span></div>
+    <p class="note">अंतिम कीमत और उपलब्धता दुकान से पुष्टि होने पर तय होगी।</p>
+  </section>
+  <section class="checkout">
+    <h2 style="font-size:18px;margin:0">ऑर्डर की जानकारी</h2>
+    <label for="customer">आपका नाम</label><input id="customer" placeholder="अपना नाम लिखें">
+    <label for="phone">मोबाइल नंबर</label><input id="phone" type="tel" inputmode="numeric" placeholder="10 अंकों का मोबाइल नंबर">
+    <label for="address">डिलीवरी का पता</label><textarea id="address" placeholder="गाँव, मोहल्ला और घर का पता लिखें"></textarea>
+    <div class="info">🚚 गाँव में Home Delivery उपलब्ध — डिलीवरी का समय और शुल्क ऑर्डर की पुष्टि पर बताया जाएगा।<br>💵 <b>भुगतान सिर्फ़ Cash में</b> (डिलीवरी के समय)</div>
+    <button class="full" style="margin-top:14px" onclick="sendOrder()">WhatsApp पर ऑर्डर भेजें</button>
+  </section>
+</main>
+<footer>© Aadi Kirana Store · ग्राहक सहायता: 7368945217</footer>
+<script>
+const WHATSAPP_NUMBER = "917368945217";
+// Google Sheet का published CSV link यहाँ " " के बीच डालें
+const SHEET_URL = "";
+let products = [
+ ["चीनी",70,"1 किलो","🍬","अनाज","chini cheeni sugar"],
+ ["प्याज",50,"1 किलो","🧅","सब्जी","onion pyaz pyaj"],
+ ["खाने का तेल",160,"1 लीटर","🫗","तेल","tel oil"],
+ ["आलू",18,"1 किलो","🥔","सब्जी","aalu aloo potato"],
+ ["चावल",0,"1 किलो","🍚","अनाज","chawal rice"],
+ ["आटा",0,"1 किलो","🌾","अनाज","aata atta"],
+ ["दाल",0,"1 किलो","🫘","दाल","dal daal"],
+ ["बिस्कुट",0,"1 पैकेट","🍪","स्नैक्स","biscuit"],
+ ["साबुन",0,"1 पीस","🧼","घरेलू","sabun soap"],
+ ["नमक",0,"1 किलो","🧂","घरेलू","namak salt"]
+].map(([name,price,unit,emoji,cat,alias])=>({name,price,unit,emoji,cat,alias}));
+let cart = {};
+try{cart=JSON.parse(localStorage.getItem("aadiCart"))||{}}catch(e){}
+let activeCategory = "सभी";
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const find=n=>products.find(p=>p.name===n);
+const priceText=p=>p.price>0?"₹"+p.price:"कीमत दुकान से पूछें";
+
+function renderCategories(){
+ const cats=["सभी",...new Set(products.map(p=>p.cat))];
+ $("categories").innerHTML=cats.map((c,i)=>`<button class="chip secondary${c===activeCategory?" active":""}" data-i="${i}">${esc(c)}</button>`).join("");
+ [...$("categories").children].forEach((b,i)=>b.onclick=()=>{activeCategory=cats[i];renderCategories();renderProducts()});
+}
+function renderProducts(){
+ const q=$("search").value.trim().toLowerCase();
+ const list=products.filter(p=>(activeCategory==="सभी"||p.cat===activeCategory)&&(p.name+" "+p.alias).toLowerCase().includes(q));
+ $("products").innerHTML=list.map(p=>`
+ <article class="product"><div class="pic">${esc(p.emoji)}</div><h3>${esc(p.name)}</h3>
+ <div class="price">${priceText(p)}</div><div class="note">${esc(p.unit)}</div>
+ <button data-n="${esc(p.name)}">Cart में जोड़ें</button></article>`).join("")||'<p class="empty">कोई सामान नहीं मिला।</p>';
+ $("products").querySelectorAll("button").forEach(b=>b.onclick=()=>changeQty(b.dataset.n,1));
+}
+function changeQty(n,d){cart[n]=(cart[n]||0)+d;if(cart[n]<=0)delete cart[n];renderCart()}
+function totals(){
+ let sum=0,ask=false,count=0;
+ for(const n in cart){const p=find(n);if(!p)continue;count+=cart[n];if(p.price>0)sum+=p.price*cart[n];else ask=true}
+ return {count,text:"₹"+sum+(ask?" + बाकी कीमत पुष्टि पर":"")};
+}
+const names=()=>Object.keys(cart).filter(find);
+function renderCart(){
+ try{localStorage.setItem("aadiCart",JSON.stringify(cart))}catch(e){}
+ const t=totals(),list=names();
+ $("count").textContent=t.count+" सामान";
+ $("total").textContent=t.text;
+ $("cart").innerHTML=list.map(n=>{const p=find(n);return `<div class="cart-row"><span>${esc(n)} (${esc(p.unit)}) · ${priceText(p)}</span><span style="white-space:nowrap"><button class="secondary">−</button> ${cart[n]} <button class="secondary">+</button></span></div>`}).join("")||'<p class="empty">अभी Cart खाली है।</p>';
+ $("cart").querySelectorAll(".cart-row").forEach((r,i)=>{const b=r.querySelectorAll("button");b[0].onclick=()=>changeQty(list[i],-1);b[1].onclick=()=>changeQty(list[i],1)});
+}
+function sendOrder(){
+ const list=names();if(!list.length){alert("पहले Cart में सामान जोड़ें।");return}
+ const name=$("customer").value.trim(),address=$("address").value.trim();
+ let phone=$("phone").value.replace(/\D/g,"");
+ if(phone.length===12&&phone.startsWith("91"))phone=phone.slice(2);
+ if(!name||!phone||!address){alert("कृपया नाम, मोबाइल नंबर और पूरा पता भरें।");return}
+ if(phone.length!==10){alert("कृपया सही 10 अंकों का मोबाइल नंबर भरें।");return}
+ const lines=list.map(n=>{const p=find(n);return `• ${n} (${p.unit}) × ${cart[n]} — ${p.price>0?"₹"+p.price*cart[n]:"कीमत बताएं"}`});
+ const msg=`नमस्ते Aadi Kirana Store! मुझे यह सामान ऑर्डर करना है:\n\n${lines.join("\n")}\n\nकुल: ${totals().text}\nभुगतान: Cash (डिलीवरी पर)\n\nग्राहक: ${name}\nमोबाइल: ${phone}\nडिलीवरी पता: ${address}\n\nकृपया उपलब्धता और डिलीवरी की पुष्टि करें।`;
+ window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg),"_blank");
+}
+function parseCSV(t){
+ const rows=[[""]];let q=false;
+ for(let i=0;i<t.length;i++){const c=t[i],r=rows[rows.length-1];
+  if(c==='"'){if(q&&t[i+1]==='"'){r[r.length-1]+='"';i++}else q=!q}
+  else if(c===","&&!q)r.push("");
+  else if(c==="\n"&&!q)rows.push([""]);
+  else if(c!=="\r")r[r.length-1]+=c}
+ return rows;
+}
+async function loadSheet(){
+ if(!SHEET_URL)return;
+ try{
+  const res=await fetch(SHEET_URL);if(!res.ok)throw 0;
+  const [head,...rows]=parseCSV(await res.text());
+  const h=head.map(x=>x.trim().toLowerCase());
+  const col=(r,...k)=>{const i=h.findIndex(x=>k.includes(x));return i<0?"":(r[i]||"").trim()};
+  const list=rows.map(r=>({name:col(r,"name","material","metrial"),price:parseFloat(col(r,"price").replace(/[^0-9.]/g,""))||0,unit:col(r,"weight","unit"),emoji:col(r,"emoji")||"🛍️",cat:col(r,"category")||"अन्य",alias:""})).filter(p=>p.name);
+  if(!list.length)throw 0;
+  products=list;activeCategory="सभी";renderCategories();renderProducts();renderCart();
+ }catch(e){$("status").textContent="पुरानी rate list — कीमत पुष्टि करें"}
+}
+renderCategories();renderProducts();renderCart();loadSheet();
+</script>
+</body>
+</html>
