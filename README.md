@@ -1,2 +1,1 @@
-# aadi_store
-kirana store
+# aadi_kirana_store index.html
