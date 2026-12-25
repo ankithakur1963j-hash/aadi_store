@@ -82,6 +82,7 @@ let products = [
  ["बिस्कुट",0,"1 पैकेट","🍪","स्नैक्स","biscuit"],
  ["साबुन",0,"1 पीस","🧼","घरेलू","sabun soap"],
  ["नमक",0,"1 किलो","🧂","घरेलू","namak salt"],
+  ["मैदा",40,"1 किलो","🌾","अनाज","maida"],
 ].map(([name,price,unit,emoji,cat,alias])=>({name,price,unit,emoji,cat,alias}));
 let cart = {};
 try{cart=JSON.parse(localStorage.getItem("aadiCart"))||{}}catch(e){}
